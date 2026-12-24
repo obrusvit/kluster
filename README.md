@@ -19,6 +19,8 @@ Press `N` to take a magnet; the controls are listed on screen.
 
 ## Physical model
 
+In short; see [docs/physics.md](docs/physics.md) for the full explanation.
+
 **Magnetism.** Magnets are uniformly magnetized prolate spheroids with moment `m = Br·V/µ0`. Outside such
 a body the field is exactly that of dipoles spread between its two foci with weight `1 - s²/c²`, and the
 force and torque between two magnets are the same integral over both focal segments. This is evaluated by
