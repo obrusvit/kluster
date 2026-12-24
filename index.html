@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kluster magnet simulator</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <section id="readout" aria-live="off"></section>
+    <section id="legend">
+      <div id="legend-bar"></div>
+      <div id="legend-labels">
+        <span>10 µT</span><span>100 µT</span><span>1 mT</span><span>10 mT</span><span>100 mT</span>
+      </div>
+      <div class="caption">Magnetic flux density |B|</div>
+    </section>
+    <section id="help"></section>
+    <div id="notice" role="status"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
