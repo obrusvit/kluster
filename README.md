@@ -17,6 +17,21 @@ npm run build    # static site in dist/
 Choose the playing area first (a circle, or drawn freehand). It locks once the first magnet is in play.
 Press `N` to take a magnet; the controls are listed on screen.
 
+## Placement strategy
+
+`Best placement strategy` in the panel marks numbered slots on the table and places the magnets one by one,
+with the physics running. All 12 fit in the default 300 mm circle:
+
+1. Lay magnets around the rim like spokes, long axis towards the centre.
+2. Turn the poles sideways, all the same way round, so red faces blue between neighbours.
+3. Keep neighbours at least 80 mm apart, centre to centre.
+4. Start on opposite sides, then keep filling the middle of the largest gap.
+5. Put the last one in the centre with a pole facing up.
+
+This is the best layout found by simulation, not a proven optimum. It assumes a magnet is inside the area when
+its centre is, and it is tuned for the default magnet and surface. To practise, show the slots and place the
+magnets yourself.
+
 ## Physical model
 
 In short; see [docs/physics.md](docs/physics.md) for the full explanation.

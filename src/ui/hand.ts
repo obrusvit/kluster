@@ -51,6 +51,11 @@ export class Hand {
     addEventListener('keydown', (e) => this.onKey(e));
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
+    // Panel buttons and checkboxes keep the focus after a click, which would swallow the shortcuts.
+    addEventListener('click', (e) => {
+      const control = (e.target as Element).closest('button, input[type=checkbox]');
+      if (control instanceof HTMLElement) control.blur();
+    });
   }
 
   /** Take a magnet, keeping its current pose. */

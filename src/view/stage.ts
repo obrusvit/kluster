@@ -81,6 +81,13 @@ export class Stage {
     );
   }
 
+  /** Move the camera to a steep view of the table centre from the given distance, m. */
+  lookFrom(distance: number): void {
+    const elevation = THREE.MathUtils.degToRad(62);
+    this.controls.target.set(0, 0, 0);
+    this.camera.position.set(0, distance * Math.sin(elevation), distance * Math.cos(elevation));
+  }
+
   render(): void {
     this.controls.update();
     this.renderer.render(this.scene, this.camera);

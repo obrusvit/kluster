@@ -16,6 +16,7 @@ export interface ViewSettings {
 export interface SimSettings {
   paused: boolean;
   speed: number;
+  showSlots: boolean;
 }
 
 export interface PanelActions {
@@ -23,6 +24,8 @@ export interface PanelActions {
   clear(): void;
   setCircle(diameter: number): void;
   drawArea(): void;
+  playStrategy(): void;
+  slotsToggled(): void;
   specChanged(): void;
 }
 
@@ -62,6 +65,13 @@ export function createPanel(
       .onChange((v: number) => actions.setCircle(v / 1000)),
     area.add(actions, 'drawArea').name('Draw freehand'),
   ];
+
+  const strategy = gui.addFolder('Best placement strategy');
+  strategy.add(actions, 'playStrategy').name('Clear table and play');
+  strategy
+    .add(sim, 'showSlots')
+    .name('Show numbered slots')
+    .onChange(() => actions.slotsToggled());
 
   const magnet = gui.addFolder('Magnets');
   const specChange = () => {
