@@ -112,6 +112,20 @@ would need more nodes at contact.
 All pairs interact: 66 pairs for 12 magnets. Because each magnetization is fixed, pair forces simply add up
 and there is no many-body correction to solve for.
 
+### Earth's field
+
+Earth's field $\mathbf B_E$ is uniform across a table. A uniform field exerts a torque but no net force:
+
+```math
+\boldsymbol\tau = \mathbf m\times\mathbf B_E, \qquad U = -\mathbf m\cdot\mathbf B_E
+```
+
+The default is 49 µT, pointing north and 66° below the horizontal, which is typical of central Europe. That gives
+at most 0.14 mN·m on a default magnet, about half of the 0.3 mN·m that starts a roll. A lone magnet
+therefore stays put, but Earth's field shifts slightly when it gives way to its neighbours. With the rolling
+resistance near zero, or the strength turned up, the magnet rolls until its red side faces along the field.
+Real values range from about 25 to 65 µT; the slider goes further to exaggerate the effect.
+
 ## 4. Contacts
 
 ### Finding them
@@ -156,7 +170,7 @@ So a magnet can start to twitch at about twice the distance at which it starts t
 
 Each step of 1/1200 s does the following:
 
-1. Compute magnetic forces and torques for all pairs.
+1. Compute magnetic forces and torques for all pairs, and the torque from Earth's field.
 2. Update velocities from magnetism, gravity and drag.
 3. Find contacts and solve them together with the hand.
 4. Move and rotate the magnets.
@@ -180,6 +194,9 @@ can carry magnets that stick to it. On release the servo is switched off and the
   not an exact measure of field strength; use the slice for that.
 - **Field slice** shows $|\mathbf B|$ on a logarithmic scale. The needles show the horizontal direction and
   shorten where the field is mostly vertical.
+- **Earth's field** is included in the lines and the slice. It dominates beyond roughly 20 cm from a lone magnet,
+  where the needles turn north like ordinary compasses.
+- **The compass** lies parallel to the table and turns with the camera. Its red end points to magnetic north.
 - **Force arrows** show magnetic forces only, not gravity or contact forces. Their length is logarithmic.
   A magnet in a resting cluster can have a long arrow, because contact forces balance it.
 
@@ -192,7 +209,6 @@ at a magnet's surface.
 | ----------------------------------------- | -------------------------------------------------------------- |
 | Magnets changing each other's strength    | Small for ferrite, whose recoil permeability is about 1.05–1.1 |
 | Demagnetization by strong opposing fields | Magnets never weaken                                           |
-| Earth's field, about 50 µT                | Up to 0.15 mN·m of torque, half of what starts a roll          |
 | The rope as an obstacle                   | Magnets roll over it freely                                    |
 | Flexible or uneven surface                | Covered only by the rolling resistance                         |
 | Shape other than a spheroid               | The exact field solution holds only for spheroids              |
@@ -207,6 +223,7 @@ The tests in `tests/` verify that:
 - the field matches brute-force integration over the magnet's volume,
 - a sphere gives the textbook dipole field and the surface value $\tfrac{2}{3}B_r$,
 - force and torque equal the numerical gradient of the energy,
+- Earth's field turns a free-rolling magnet towards it, and its torque matches the energy gradient,
 - angular momentum is conserved in pair interactions,
 - contact distances match a brute-force search over 200 random poses, skipping deep overlaps,
 - 12 magnets snapping together never gain total energy,
@@ -219,6 +236,7 @@ These confirm that the equations are solved correctly. They do not replace a com
 | Topic                       | File                       |
 | --------------------------- | -------------------------- |
 | Field, force, torque        | `src/physics/magnetics.ts` |
+| Earth's field               | `src/physics/earth.ts`     |
 | Magnet shape and inertia    | `src/physics/body.ts`      |
 | Contact detection           | `src/physics/collision.ts` |
 | Solver, time stepping, hand | `src/physics/world.ts`     |

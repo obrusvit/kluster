@@ -1,5 +1,5 @@
 import type { Body } from '../physics/body';
-import { length } from '../physics/math';
+import { cross, length } from '../physics/math';
 import type { World } from '../physics/world';
 
 const KEYS: [string, string][] = [
@@ -58,6 +58,8 @@ export function renderReadout(element: HTMLElement, s: ReadoutState): void {
     row('Magnetic force', formatForce(force));
     row('… relative to weight', `${(force / (b.mass * 9.81)).toFixed(2)} ×`);
     row('Magnetic torque', `${(length(b.magneticTorque) * 1000).toFixed(2)} mN·m`);
+    const earth = length(cross(b.moment, s.world.earthField));
+    if (earth > 0) row("… from Earth's field", `${(earth * 1000).toFixed(2)} mN·m`);
     row('Moment', `${b.momentSize.toFixed(2)} A·m²`);
     html += `<h2>${s.held ? 'Held magnet' : 'Magnet'}</h2><dl>${rows.join('')}</dl>`;
   }

@@ -1,4 +1,4 @@
-import type { Vec3 } from './math';
+import { ZERO, type Vec3 } from './math';
 
 /**
  * Magnetostatics of uniformly magnetized prolate spheroids ("oval" magnets).
@@ -182,9 +182,15 @@ export interface FieldSources {
   /** x, y, z per dipole. */
   position: Float64Array;
   moment: Float64Array;
+  /** Uniform field added everywhere, T. */
+  background: Vec3;
 }
 
-export function fieldSources(magnets: readonly MagnetPose[], order: number): FieldSources {
+export function fieldSources(
+  magnets: readonly MagnetPose[],
+  order: number,
+  background: Vec3 = ZERO,
+): FieldSources {
   const { x, w } = focalQuadrature(order);
   const count = magnets.length * order;
   const position = new Float64Array(count * 3);
@@ -202,7 +208,7 @@ export function fieldSources(magnets: readonly MagnetPose[], order: number): Fie
       o += 3;
     }
   }
-  return { count, position, moment };
+  return { count, position, moment, background };
 }
 
 /** Flux density in tesla at a point outside the magnets, written to out. */
@@ -213,9 +219,7 @@ export function fieldAt(
   z: number,
   out: [number, number, number],
 ): void {
-  let bx = 0;
-  let by = 0;
-  let bz = 0;
+  let { x: bx, y: by, z: bz } = s.background;
   const { position: p, moment: m } = s;
   for (let o = 0; o < s.count * 3; o += 3) {
     const rx = x - p[o]!;

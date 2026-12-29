@@ -25,6 +25,7 @@ const fragmentShader = /* glsl */ `
   uniform int uCount;
   uniform vec3 uPosition[${MAX_DIPOLES}];
   uniform vec3 uMoment[${MAX_DIPOLES}];
+  uniform vec3 uBackground;
   uniform vec3 uStops[${STOPS.length}];
   uniform vec3 uNorth;
   uniform vec3 uSouth;
@@ -42,7 +43,7 @@ const fragmentShader = /* glsl */ `
       float inv2 = 1.0 / max(dot(r, r), 1e-8);
       b += (3.0 * dot(uMoment[i], r) * inv2 * r - uMoment[i]) * inv2 * sqrt(inv2);
     }
-    return b * 1e-7;
+    return b * 1e-7 + uBackground;
   }
 
   /** 0 at 10 µT, 1 at 100 mT. */
@@ -106,6 +107,7 @@ export class FieldPlane {
           uCount: { value: 0 },
           uPosition: { value: vectors() },
           uMoment: { value: vectors() },
+          uBackground: { value: new THREE.Vector3() },
           uStops: { value: STOPS.map((c) => new THREE.Color(c)) },
           uNorth: { value: NORTH },
           uSouth: { value: SOUTH },
@@ -117,8 +119,9 @@ export class FieldPlane {
   }
 
   update(sources: FieldSources, height: number, needles: boolean): void {
-    const { uCount, uPosition, uMoment, uNeedles } = this.mesh.material.uniforms;
+    const { uCount, uPosition, uMoment, uBackground, uNeedles } = this.mesh.material.uniforms;
     uCount!.value = Math.min(sources.count, MAX_DIPOLES);
+    (uBackground!.value as THREE.Vector3).copy(sources.background);
     uNeedles!.value = needles ? 1 : 0;
     for (let i = 0; i < uCount!.value; i++) {
       (uPosition!.value[i] as THREE.Vector3).fromArray(sources.position, i * 3);

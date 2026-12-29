@@ -8,6 +8,7 @@ import {
   addScaled,
   clampLength,
   conjugate,
+  cross,
   dot,
   fromRotationVector,
   length,
@@ -94,6 +95,8 @@ interface GripState {
 export class World {
   readonly bodies: Body[] = [];
   pairForces: PairForce[] = [];
+  /** Uniform background flux density, T. It turns magnets but does not pull them. */
+  earthField: Vec3 = ZERO;
   private contacts = new Map<string, Contact>();
   private nextId = 1;
 
@@ -165,7 +168,7 @@ export class World {
     }
     bodies.forEach((body, i) => {
       body.magneticForce = forces[i]!;
-      body.magneticTorque = torques[i]!;
+      body.magneticTorque = add(torques[i]!, cross(body.moment, this.earthField));
     });
   }
 
@@ -174,6 +177,7 @@ export class World {
     let total = 0;
     this.bodies.forEach((body, i) => {
       total += 0.5 * body.mass * dot(body.vel, body.vel) + body.mass * GRAVITY * body.pos.y;
+      total -= dot(body.moment, this.earthField);
       total += 0.5 * dot(body.angVel, body.applyInertia(body.angVel));
       for (const other of this.bodies.slice(i + 1)) total += pairEnergy(body, other);
     });

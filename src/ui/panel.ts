@@ -1,8 +1,11 @@
 import GUI from 'lil-gui';
 import type { MagnetSpec } from '../physics/body';
+import type { EarthSpec } from '../physics/earth';
 import type { SurfaceSpec } from '../physics/world';
 
 export interface ViewSettings {
+  /** Master switch for lines, slice and needles. Display only; the physics is unaffected. */
+  field: boolean;
   heatmap: boolean;
   needles: boolean;
   sliceHeight: number;
@@ -27,6 +30,7 @@ export interface PanelActions {
   playStrategy(): void;
   slotsToggled(): void;
   specChanged(): void;
+  earthChanged(): void;
 }
 
 export interface Panel {
@@ -38,6 +42,7 @@ export interface Panel {
 export function createPanel(
   spec: MagnetSpec,
   surface: SurfaceSpec,
+  earthSpec: EarthSpec,
   view: ViewSettings,
   sim: SimSettings,
   areaDiameter: number,
@@ -52,6 +57,7 @@ export function createPanel(
     length: spec.length * 1000,
     diameter: spec.diameter * 1000,
     mass: spec.mass * 1000,
+    earth: earthSpec.strength * 1e6,
     rolling: surface.rollingResistance * 1000,
     area: areaDiameter * 1000,
     slice: view.sliceHeight * 1000,
@@ -100,15 +106,33 @@ export function createPanel(
     .onChange((v: number) => (surface.rollingResistance = v / 1000));
   table.add(surface, 'drag', 0, 20, 0.1).name('Viscous drag (1/s)');
 
+  const earth = gui.addFolder("Earth's magnetic field");
+  const earthChange = () => actions.earthChanged();
+  earth.add(earthSpec, 'enabled').name('Enabled').onChange(earthChange);
+  // The real field is 25–65 µT; the rest of the range exaggerates it.
+  earth
+    .add(ui, 'earth', 0, 500, 1)
+    .name('Strength (µT)')
+    .onChange((v: number) => {
+      earthSpec.strength = v / 1e6;
+      earthChange();
+    });
+  earth.add(earthSpec, 'dip', -90, 90, 1).name('Dip below horizontal (°)').onChange(earthChange);
+  earth.add(earthSpec, 'north', 0, 359, 1).name('Direction of north (°)').onChange(earthChange);
+
   const field = gui.addFolder('Magnetic field');
-  field.add(view, 'lines').name('Field lines (3D)');
-  field.add(view, 'linesPerMagnet', 4, 40, 1).name('Lines per magnet');
-  field.add(view, 'heatmap').name('Field slice');
-  field.add(view, 'needles').name('Compass needles');
-  field
-    .add(ui, 'slice', 0, 200, 1)
-    .name('Slice height (mm)')
-    .onChange((v: number) => (view.sliceHeight = v / 1000));
+  const showField = field.add(view, 'field').name('Show magnetic field');
+  const fieldControls = [
+    field.add(view, 'lines').name('Field lines (3D)'),
+    field.add(view, 'linesPerMagnet', 4, 40, 1).name('Lines per magnet'),
+    field.add(view, 'heatmap').name('Field slice'),
+    field.add(view, 'needles').name('Compass needles'),
+    field
+      .add(ui, 'slice', 0, 200, 1)
+      .name('Slice height (mm)')
+      .onChange((v: number) => (view.sliceHeight = v / 1000)),
+  ];
+  showField.onChange((on: boolean) => fieldControls.forEach((c) => c.enable(on)));
 
   const forces = gui.addFolder('Forces');
   forces.add(view, 'net').name('Net force (yellow)');

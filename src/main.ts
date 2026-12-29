@@ -1,10 +1,18 @@
 import { areaFromStroke, circleArea, contains, type Area } from './area';
-import { DEFAULT_AREA_DIAMETER, DEFAULT_MAGNET, DEFAULT_SURFACE, MAX_MAGNETS } from './config';
+import {
+  DEFAULT_AREA_DIAMETER,
+  DEFAULT_EARTH,
+  DEFAULT_MAGNET,
+  DEFAULT_SURFACE,
+  MAX_MAGNETS,
+} from './config';
 import { Demo } from './demo';
 import type { Body } from './physics/body';
+import { earthField } from './physics/earth';
 import { fieldSources } from './physics/magnetics';
 import { TIME_STEP, World } from './physics/world';
 import { spokeStrategy } from './strategy';
+import { Compass } from './ui/compass';
 import { Hand } from './ui/hand';
 import { createPanel, type SimSettings, type ViewSettings } from './ui/panel';
 import { renderHelp, renderReadout } from './ui/readout';
@@ -23,6 +31,7 @@ const byId = (id: string) => document.getElementById(id)!;
 const notice = byId('notice');
 
 const view: ViewSettings = {
+  field: true,
   heatmap: true,
   needles: true,
   sliceHeight: 0,
@@ -35,6 +44,9 @@ const view: ViewSettings = {
 const sim: SimSettings = { paused: false, speed: 1, showSlots: false };
 
 const world = new World({ ...DEFAULT_MAGNET }, { ...DEFAULT_SURFACE });
+const earth = { ...DEFAULT_EARTH };
+world.earthField = earthField(earth);
+const compass = new Compass(byId('compass'));
 const stage = new Stage(byId('scene') as HTMLCanvasElement);
 const meshes = new MagnetMeshes();
 const lines = new FieldLines();
@@ -174,7 +186,7 @@ const hand = new Hand(stage, meshes, {
   },
 });
 
-const panel = createPanel(world.spec, world.surface, view, sim, DEFAULT_AREA_DIAMETER, {
+const panel = createPanel(world.spec, world.surface, earth, view, sim, DEFAULT_AREA_DIAMETER, {
   addMagnet,
   clear: clearTable,
   setCircle: (diameter) => {
@@ -187,6 +199,9 @@ const panel = createPanel(world.spec, world.surface, view, sim, DEFAULT_AREA_DIA
     // Slots belong to a circle, so replace a hand-drawn area while that is still allowed.
     if (sim.showSlots && world.bodies.length === 0) setCircle(circleDiameter);
     else updateSlots();
+  },
+  earthChanged: () => {
+    world.earthField = earthField(earth);
   },
   specChanged: () => {
     world.applySpec();
@@ -206,7 +221,9 @@ const fieldKey = () =>
     .map((b) => [b.pos.x, b.pos.y, b.pos.z, b.moment.x, b.moment.y, b.moment.z, b.a, b.b])
     .flat()
     .map((v) => v.toFixed(4))
-    .join() + view.linesPerMagnet;
+    .join() +
+  view.linesPerMagnet +
+  JSON.stringify(world.earthField);
 
 let last = performance.now();
 let backlog = 0;
@@ -250,16 +267,18 @@ function frame(now: number): void {
   }
 
   meshes.update(world.bodies, world.spec.magnetization, hand.held ?? hand.hovered, isOutside);
-  const sources = fieldSources(world.bodies, VIEW_ORDER);
-  plane.mesh.visible = view.heatmap;
+  const sources = fieldSources(world.bodies, VIEW_ORDER, world.earthField);
+  plane.mesh.visible = view.field && view.heatmap;
+  byId('legend').hidden = !plane.mesh.visible;
   plane.update(sources, view.sliceHeight, view.needles);
-  lines.object.visible = view.lines;
-  if (view.lines) {
+  lines.object.visible = view.field && view.lines;
+  if (lines.object.visible) {
     const key = fieldKey();
     if (key !== drawnKey) lines.update(world.bodies, sources, view.linesPerMagnet);
     drawnKey = key;
   }
   arrows.update(world, view);
+  compass.update(earth, stage.controls.getAzimuthalAngle(), stage.controls.getPolarAngle());
 
   if (now - lastReadout > 100) {
     lastReadout = now;

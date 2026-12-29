@@ -42,6 +42,9 @@ force and torque between two magnets are the same integral over both focal segme
 Gauss-Jacobi quadrature, with more nodes for closer pairs; the error in the tested poses is below 1 %, down
 to contact. Every pair interacts; nothing is cut off.
 
+**Earth's field** is uniform, 49 µT dipping 66° by default (central Europe). It turns magnets towards north but
+does not pull them. The on-screen compass shows magnetic north as seen from the camera.
+
 **Motion.** Rigid bodies in 3D with a fixed 1/1200 s step and an impulse-based contact solver: gravity,
 Coulomb friction, rolling resistance, viscous drag and slightly bouncy collisions.
 
@@ -51,7 +54,7 @@ Simplifications:
 
 - Magnetization is fixed (recoil permeability 1). Ferrite is about 1.05–1.1.
 - The rope is only a marker and does not obstruct magnets.
-- No Earth's field (about 50 µT) and no eddy currents (ferrite is an insulator).
+- No eddy currents (ferrite is an insulator).
 - Restitution and magnet-to-magnet friction are plausible constants, not measurements.
 
 ### Default parameters

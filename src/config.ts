@@ -1,4 +1,5 @@
 import type { MagnetSpec } from './physics/body';
+import type { EarthSpec } from './physics/earth';
 import type { SurfaceSpec } from './physics/world';
 
 /**
@@ -23,6 +24,9 @@ export const DEFAULT_SURFACE: SurfaceSpec = {
   drag: 1,
   radius: TABLE_RADIUS,
 };
+
+/** Typical of central Europe. */
+export const DEFAULT_EARTH: EarthSpec = { enabled: true, strength: 49e-6, dip: 66, north: 0 };
 
 export const MAX_MAGNETS = 12;
 export const DEFAULT_AREA_DIAMETER = 0.3;

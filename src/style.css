@@ -87,6 +87,47 @@ body {
   font-size: 11px;
 }
 
+#compass {
+  position: fixed;
+  top: 14px;
+  right: 274px;
+  width: 116px;
+  text-align: center;
+  pointer-events: none;
+}
+
+#compass svg {
+  display: block;
+  width: 100px;
+  margin: 0 auto;
+}
+
+#compass .dial {
+  fill: rgb(20 22 26 / 82%);
+  stroke: #a4abb8;
+  stroke-width: 2;
+}
+
+#compass text {
+  fill: #e6e8ec;
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+#compass .north {
+  fill: #e5484d;
+}
+
+#compass .south {
+  fill: #3b82f6;
+}
+
+#compass .pivot {
+  fill: #e6e8ec;
+}
+
 .caption {
   color: #a4abb8;
   font-size: 11px;

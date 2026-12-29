@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_MAGNET, DEFAULT_SURFACE } from '../src/config';
+import { DEFAULT_EARTH, DEFAULT_MAGNET, DEFAULT_SURFACE } from '../src/config';
 import { Demo } from '../src/demo';
+import { earthField } from '../src/physics/earth';
 import { TIME_STEP, World } from '../src/physics/world';
 import { MIN_SPACING, spokeStrategy, type Slot } from '../src/strategy';
 
-const play = (slots: readonly Slot[]) => {
+const play = (slots: readonly Slot[], north = 0) => {
   const world = new World({ ...DEFAULT_MAGNET }, { ...DEFAULT_SURFACE });
+  world.earthField = earthField({ ...DEFAULT_EARTH, north });
   const demo = new Demo(world, slots);
   for (let i = 0; i < 40 / TIME_STEP && demo.status === 'placing'; i++) {
     demo.step(TIME_STEP);
@@ -46,6 +48,16 @@ describe('spokeStrategy', () => {
       world.bodies.forEach((b, i) => {
         expect(Math.hypot(b.pos.x - slots[i]!.x, b.pos.z - slots[i]!.z)).toBeLessThan(0.015);
       });
+    },
+    30_000,
+  );
+
+  it.each([90, 180, 270])(
+    "works with Earth's field pointing to %s°",
+    (north) => {
+      const { world, demo } = play(spokeStrategy(0.3), north);
+      expect(demo.status).toBe('done');
+      expect(world.clusters()).toHaveLength(0);
     },
     30_000,
   );
