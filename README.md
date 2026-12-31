@@ -3,6 +3,8 @@
 A real-time 3D simulation of the magnets in the [Kluster Duo](https://rulespal.com/kluster-duo/rulebook)
 board game. It covers the physics only: no turns, players or scoring.
 
+![A resting magnet jumping towards one held above the table, with field lines and forces](docs/kluster-pole.jpg)
+
 ## Running
 
 Needs Node 20.19 or newer and a browser with WebGL 2.
@@ -21,6 +23,8 @@ Press `N` to take a magnet; the controls are listed on screen.
 
 `Best placement strategy` in the panel marks numbered slots on the table and places the magnets one by one,
 with the physics running. All 12 fit in the default 300 mm circle:
+
+![All 12 magnets placed in the circle without touching](docs/kluster-strategie.jpg)
 
 1. Lay magnets around the rim like spokes, long axis towards the centre.
 2. Turn the poles sideways, all the same way round, so red faces blue between neighbours.
